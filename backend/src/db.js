@@ -86,19 +86,20 @@ function sembrarDatos() {
   );
   for (const [nombre, descripcion] of tipos) insertarTipo.run(nombre, descripcion);
 
-  // Usuarios de prueba (contraseña: Inspecta123). El segundo sirve para probar el aislamiento por usuario.
+  // Usuarios de prueba: [correo, contraseña, nombre, teléfono, cargo, zona].
+  // El segundo sirve para probar el aislamiento por usuario (403).
   const usuarios = [
-    ['inspector@inspecta.com', 'Inspector de Campo', '55551234', 'Inspector de seguridad', 'Zona 10, Guatemala'],
-    ['inspector2@inspecta.com', 'Segundo Inspector', '55559876', 'Inspector auxiliar', 'Mixco'],
+    ['luis@gmail.com', 'luis123', 'Inspector de Campo', '55551234', 'Inspector de seguridad', 'Zona 10, Guatemala'],
+    ['inspector2@inspecta.com', 'Inspecta123', 'Segundo Inspector', '55559876', 'Inspector auxiliar', 'Mixco'],
   ];
   const existe = db.prepare('SELECT 1 FROM usuarios WHERE correo = ?');
   const insertarUsuario = db.prepare(`
     INSERT INTO usuarios (correo, password_hash, nombre_completo, telefono, cargo, zona_asignada)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
-  for (const [correo, nombre, telefono, cargo, zona] of usuarios) {
+  for (const [correo, password, nombre, telefono, cargo, zona] of usuarios) {
     if (!existe.get(correo)) {
-      insertarUsuario.run(correo, bcrypt.hashSync('Inspecta123', 10), nombre, telefono, cargo, zona);
+      insertarUsuario.run(correo, bcrypt.hashSync(password, 10), nombre, telefono, cargo, zona);
     }
   }
 }

@@ -10,6 +10,9 @@ backend/data/
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Temporales de compilación de Android/Kotlin
+.kotlin/
+
 # El APK se entrega en Moodle, no va en el repositorio
 *.apk
 *.aab
