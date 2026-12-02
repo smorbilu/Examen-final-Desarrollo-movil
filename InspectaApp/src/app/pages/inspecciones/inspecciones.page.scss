@@ -1,0 +1,67 @@
+.titulo-inspector {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  .nombre {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .carne {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+}
+
+.lista {
+  padding-bottom: 88px; // espacio para el ion-fab
+}
+
+.tarjeta-cuerpo {
+  display: flex;
+  align-items: stretch;
+}
+
+.miniatura {
+  flex: 0 0 96px;
+  margin: 12px 0 0 12px;
+  height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--ion-color-light);
+  color: var(--ion-color-medium);
+  font-size: 32px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+ion-card-header {
+  padding: 12px;
+  min-width: 0;
+}
+
+ion-card-title {
+  font-size: 17px;
+}
+
+.dato {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chips {
+  padding: 4px 8px 8px;
+}

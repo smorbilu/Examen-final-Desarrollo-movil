@@ -1,0 +1,118 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inspecciones" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cargado()) {
+  <ion-list lines="none" class="ion-margin-bottom">
+    <ion-item>
+      <ion-icon name="mail-outline" slot="start" aria-hidden="true"></ion-icon>
+      <ion-label>
+        <p>Correo (no editable)</p>
+        <h2>{{ correo() }}</h2>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Formulario basado en plantilla (template-driven) -->
+  <form #perfilForm="ngForm" (ngSubmit)="guardar(perfilForm)" novalidate>
+    <div class="campo">
+      <ion-input
+        label="Nombre completo"
+        labelPlacement="floating"
+        fill="outline"
+        name="nombreCompleto"
+        autocapitalize="words"
+        [(ngModel)]="nombreCompleto"
+        #nombreCtrl="ngModel"
+        required
+        minlength="3"
+        maxlength="80"
+      ></ion-input>
+      @if (nombreCtrl.invalid && (nombreCtrl.touched || nombreCtrl.dirty)) {
+      <ion-text color="danger" class="error">
+        @if (nombreCtrl.hasError('required')) { El nombre completo es obligatorio. } @else if
+        (nombreCtrl.hasError('minlength')) { El nombre debe tener al menos 3 caracteres. }
+      </ion-text>
+      }
+    </div>
+
+    <div class="campo">
+      <ion-input
+        label="Teléfono"
+        labelPlacement="floating"
+        fill="outline"
+        type="tel"
+        inputmode="numeric"
+        name="telefono"
+        [(ngModel)]="telefono"
+        #telefonoCtrl="ngModel"
+        required
+        pattern="^[0-9]{8}$"
+        maxlength="8"
+      ></ion-input>
+      @if (telefonoCtrl.invalid && (telefonoCtrl.touched || telefonoCtrl.dirty)) {
+      <ion-text color="danger" class="error">
+        @if (telefonoCtrl.hasError('required')) { El teléfono es obligatorio. } @else if
+        (telefonoCtrl.hasError('pattern')) { El teléfono debe tener exactamente 8 dígitos. }
+      </ion-text>
+      }
+    </div>
+
+    <div class="campo">
+      <ion-input
+        label="Cargo"
+        labelPlacement="floating"
+        fill="outline"
+        name="cargo"
+        [(ngModel)]="cargo"
+        #cargoCtrl="ngModel"
+        required
+        minlength="2"
+        maxlength="60"
+      ></ion-input>
+      @if (cargoCtrl.invalid && (cargoCtrl.touched || cargoCtrl.dirty)) {
+      <ion-text color="danger" class="error">
+        @if (cargoCtrl.hasError('required')) { El cargo es obligatorio. } @else if (cargoCtrl.hasError('minlength')) {
+        El cargo debe tener al menos 2 caracteres. }
+      </ion-text>
+      }
+    </div>
+
+    <div class="campo">
+      <ion-input
+        label="Zona asignada"
+        labelPlacement="floating"
+        fill="outline"
+        name="zonaAsignada"
+        [(ngModel)]="zonaAsignada"
+        #zonaCtrl="ngModel"
+        required
+        minlength="2"
+        maxlength="60"
+      ></ion-input>
+      @if (zonaCtrl.invalid && (zonaCtrl.touched || zonaCtrl.dirty)) {
+      <ion-text color="danger" class="error">
+        @if (zonaCtrl.hasError('required')) { La zona asignada es obligatoria. } @else if
+        (zonaCtrl.hasError('minlength')) { La zona debe tener al menos 2 caracteres. }
+      </ion-text>
+      }
+    </div>
+
+    <ion-button expand="block" type="submit" [disabled]="perfilForm.invalid || guardando()">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Guardar cambios
+    </ion-button>
+  </form>
+  }
+
+  <ion-button expand="block" fill="outline" color="danger" class="ion-margin-top" (click)="cerrarSesion()">
+    <ion-icon slot="start" name="log-out-outline"></ion-icon>
+    Cerrar sesión
+  </ion-button>
+</ion-content>

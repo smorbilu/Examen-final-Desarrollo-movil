@@ -1,0 +1,64 @@
+<ion-content class="ion-padding">
+  <div class="login">
+    <header class="marca">
+      <div class="logo"><ion-icon name="clipboard-outline" aria-hidden="true"></ion-icon></div>
+      <h1>InspectaApp</h1>
+      <p>Inspecciones con evidencia fotográfica</p>
+    </header>
+
+    <!-- Formulario basado en plantilla (template-driven): ngForm + ngModel -->
+    <form #loginForm="ngForm" (ngSubmit)="ingresar(loginForm)" novalidate>
+      <div class="campo">
+        <ion-input
+          label="Correo electrónico"
+          labelPlacement="floating"
+          fill="outline"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          name="correo"
+          [(ngModel)]="correo"
+          #correoCtrl="ngModel"
+          required
+          email
+        ></ion-input>
+        @if (correoCtrl.invalid && (correoCtrl.touched || correoCtrl.dirty)) {
+        <ion-text color="danger" class="error">
+          @if (correoCtrl.hasError('required')) { El correo es obligatorio. } @else if (correoCtrl.hasError('email')) {
+          Ingresa un correo válido (ejemplo: nombre&#64;dominio.com). }
+        </ion-text>
+        }
+      </div>
+
+      <div class="campo">
+        <ion-input
+          label="Contraseña"
+          labelPlacement="floating"
+          fill="outline"
+          type="password"
+          autocomplete="current-password"
+          name="password"
+          [(ngModel)]="password"
+          #passwordCtrl="ngModel"
+          required
+          minlength="6"
+        >
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+        @if (passwordCtrl.invalid && (passwordCtrl.touched || passwordCtrl.dirty)) {
+        <ion-text color="danger" class="error">
+          @if (passwordCtrl.hasError('required')) { La contraseña es obligatoria. } @else if
+          (passwordCtrl.hasError('minlength')) { La contraseña debe tener al menos 6 caracteres. }
+        </ion-text>
+        }
+      </div>
+
+      <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || enviando()">
+        <ion-icon slot="start" name="log-in-outline"></ion-icon>
+        Ingresar
+      </ion-button>
+    </form>
+
+    <ion-note class="pie">Universidad Da Vinci de Guatemala · Desarrollo de Aplicaciones Móviles</ion-note>
+  </div>
+</ion-content>

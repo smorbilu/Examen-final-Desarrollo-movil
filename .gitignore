@@ -1,0 +1,20 @@
+# Dependencias y builds
+node_modules/
+www/
+dist/
+.angular/
+
+# Secretos y datos locales del backend
+.env
+backend/data/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# El APK se entrega en Moodle, no va en el repositorio
+*.apk
+*.aab
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.log

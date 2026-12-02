@@ -1,0 +1,115 @@
+<ion-header>
+  <!-- Personalización: nombre del inspector autenticado + últimos 4 dígitos del carné -->
+  <ion-toolbar color="primary">
+    <ion-title>
+      <div class="titulo-inspector">
+        <span class="nombre">{{ usuario()?.nombreCompleto }}</span>
+        <span class="carne">Carné {{ carne() }} · InspectaApp</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" aria-label="Mi perfil">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [value]="filtroEstado()" (ionChange)="cambiarFiltro($event.detail.value)">
+      <ion-segment-button value="TODAS">
+        <ion-label>Todas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="CONFORME">
+        <ion-label>Conformes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="NO_CONFORME">
+        <ion-label>No conformes</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar por sitio o código"
+      [debounce]="250"
+      [value]="busqueda()"
+      (ionInput)="buscar($event.detail.value)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  @if (cargando()) {
+  <div class="estado-vacio">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando inspecciones...</p>
+  </div>
+  } @else if (error()) {
+  <div class="estado-vacio">
+    <ion-icon name="refresh-outline" color="danger"></ion-icon>
+    <p>{{ error() }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+  } @else if (inspeccionesFiltradas().length === 0) {
+  <div class="estado-vacio">
+    @if (inspecciones().length === 0) {
+    <ion-icon name="document-text-outline" color="medium"></ion-icon>
+    <h2>No hay inspecciones</h2>
+    <p>
+      @if (filtroEstado() === 'TODAS') { Registra tu primera inspección con el botón +. } @else { No tienes inspecciones
+      con este estado. }
+    </p>
+    } @else {
+    <ion-icon name="search-outline" color="medium"></ion-icon>
+    <h2>Sin resultados</h2>
+    <p>Ninguna inspección coincide con "{{ busqueda() }}".</p>
+    }
+  </div>
+  } @else {
+  <div class="lista">
+    @for (inspeccion of inspeccionesFiltradas(); track inspeccion.id) {
+    <ion-card button [routerLink]="['/inspecciones', inspeccion.id]" class="tarjeta">
+      <div class="tarjeta-cuerpo">
+        <div class="miniatura">
+          @if (inspeccion.miniaturaUrl) {
+          <img [src]="inspeccion.miniaturaUrl" alt="Evidencia de {{ inspeccion.sitio }}" loading="lazy" />
+          } @else {
+          <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+          }
+        </div>
+        <ion-card-header>
+          <ion-card-subtitle>{{ inspeccion.codigo }}</ion-card-subtitle>
+          <ion-card-title>{{ inspeccion.sitio }}</ion-card-title>
+          <p class="dato">{{ inspeccion.tipo.nombre }}</p>
+          <p class="dato">
+            <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+            {{ inspeccion.fecha | date: 'd MMM y' }}
+          </p>
+        </ion-card-header>
+      </div>
+      <div class="chips">
+        <ion-chip [color]="colorEstado(inspeccion.estado)">{{ etiquetaEstado(inspeccion.estado) }}</ion-chip>
+        @if (inspeccion.severidad) {
+        <ion-chip [color]="colorSeveridad(inspeccion.severidad)" [outline]="true">
+          Severidad {{ etiquetaSeveridad(inspeccion.severidad) }}
+        </ion-chip>
+        }
+      </div>
+    </ion-card>
+    }
+  </div>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/inspecciones/nueva" aria-label="Nueva inspección">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

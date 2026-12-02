@@ -1,0 +1,56 @@
+.bloque {
+  margin: 0 0 8px;
+  border: 1px solid var(--ion-color-step-250, #c8c7cc);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cargando-linea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ion-color-medium);
+}
+
+.fotos {
+  margin-top: 16px;
+}
+
+.fotos-encabezado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+}
+
+.vista-previa {
+  position: relative;
+  margin: 4px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ion-color-light);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .acciones {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    display: flex;
+
+    ion-button {
+      --padding-start: 6px;
+      --padding-end: 6px;
+      margin: 2px;
+    }
+  }
+}

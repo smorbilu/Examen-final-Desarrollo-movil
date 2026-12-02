@@ -1,0 +1,240 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inspecciones" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nueva inspección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <!-- Nombre del sitio o equipo -->
+    <div class="campo">
+      <ion-input
+        label="Nombre del sitio o equipo"
+        labelPlacement="floating"
+        fill="outline"
+        formControlName="sitio"
+        [counter]="true"
+        maxlength="60"
+      ></ion-input>
+      @if (mostrarError(c.sitio)) {
+      <ion-text color="danger" class="error">
+        @if (c.sitio.hasError('required')) { El nombre del sitio o equipo es obligatorio. } @else if
+        (c.sitio.hasError('minlength')) { Debe tener al menos 5 caracteres. } @else if (c.sitio.hasError('maxlength')) {
+        Debe tener como máximo 60 caracteres. }
+      </ion-text>
+      }
+    </div>
+
+    <!-- Tipo de inspección (catálogo del backend) -->
+    <div class="campo">
+      @if (cargandoTipos()) {
+      <div class="cargando-linea"><ion-spinner name="dots"></ion-spinner> Cargando tipos de inspección...</div>
+      } @else if (errorTipos()) {
+      <ion-text color="danger" class="error">{{ errorTipos() }}</ion-text>
+      <ion-button size="small" fill="clear" (click)="cargarTipos()">Reintentar</ion-button>
+      } @else {
+      <ion-select
+        label="Tipo de inspección"
+        labelPlacement="floating"
+        fill="outline"
+        formControlName="tipoId"
+        interface="action-sheet"
+        cancelText="Cancelar"
+      >
+        @for (tipo of tipos(); track tipo.id) {
+        <ion-select-option [value]="tipo.id">{{ tipo.nombre }}</ion-select-option>
+        }
+      </ion-select>
+      } @if (mostrarError(c.tipoId)) {
+      <ion-text color="danger" class="error">Selecciona el tipo de inspección.</ion-text>
+      }
+    </div>
+
+    <!-- Fecha de inspección -->
+    <ion-list lines="none" class="bloque">
+      <ion-item>
+        <ion-label>Fecha de inspección</ion-label>
+        <ion-datetime-button datetime="fechaInspeccion" slot="end"></ion-datetime-button>
+      </ion-item>
+    </ion-list>
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime
+          id="fechaInspeccion"
+          presentation="date"
+          locale="es-GT"
+          formControlName="fecha"
+          [showDefaultButtons]="true"
+          doneText="Aceptar"
+          cancelText="Cancelar"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+    @if (mostrarError(c.fecha)) {
+    <ion-text color="danger" class="error">
+      @if (c.fecha.hasError('required')) { La fecha de inspección es obligatoria. } @else if
+      (c.fecha.hasError('fechaFutura')) { La fecha de inspección no puede ser una fecha futura. }
+    </ion-text>
+    }
+
+    <!-- Estado -->
+    <ion-list lines="none" class="bloque">
+      <ion-list-header><ion-label>Estado</ion-label></ion-list-header>
+      <ion-radio-group formControlName="estado">
+        <ion-item>
+          <ion-radio value="CONFORME" labelPlacement="end" justify="start">Conforme</ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-radio value="NO_CONFORME" labelPlacement="end" justify="start">No conforme</ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </ion-list>
+    @if (mostrarError(c.estado)) {
+    <ion-text color="danger" class="error">Selecciona el estado de la inspección.</ion-text>
+    }
+
+    <!-- Severidad: solo visible y obligatoria si el estado es No conforme -->
+    @if (estado() === 'NO_CONFORME') {
+    <div class="campo">
+      <ion-select
+        label="Severidad"
+        labelPlacement="floating"
+        fill="outline"
+        formControlName="severidad"
+        interface="action-sheet"
+        cancelText="Cancelar"
+      >
+        @for (s of severidades; track s.valor) {
+        <ion-select-option [value]="s.valor">{{ s.etiqueta }}</ion-select-option>
+        }
+      </ion-select>
+      @if (mostrarError(c.severidad)) {
+      <ion-text color="danger" class="error">La severidad es obligatoria si el estado es No conforme.</ion-text>
+      }
+    </div>
+    }
+
+    <!-- Observaciones: opcional si es Conforme, obligatoria (mín. 20) si es No conforme -->
+    <div class="campo">
+      <ion-textarea
+        [label]="estado() === 'NO_CONFORME' ? 'Observaciones (obligatorio)' : 'Observaciones (opcional)'"
+        labelPlacement="floating"
+        fill="outline"
+        formControlName="observaciones"
+        [autoGrow]="true"
+        [rows]="3"
+        [counter]="true"
+        maxlength="500"
+      ></ion-textarea>
+      @if (mostrarError(c.observaciones)) {
+      <ion-text color="danger" class="error">
+        @if (c.observaciones.hasError('required')) { Las observaciones son obligatorias si el estado es No conforme. }
+        @else if (c.observaciones.hasError('minlength')) { Escribe al menos 20 caracteres ({{
+        c.observaciones.value.length }}/20). }
+      </ion-text>
+      }
+    </div>
+
+    <!-- Requiere seguimiento -->
+    <ion-list lines="none" class="bloque">
+      <ion-item>
+        <ion-toggle formControlName="requiereSeguimiento">Requiere seguimiento</ion-toggle>
+      </ion-item>
+      @if (requiereSeguimiento()) {
+      <ion-item>
+        <ion-label>Fecha de seguimiento</ion-label>
+        <ion-datetime-button datetime="fechaSeguimiento" slot="end"></ion-datetime-button>
+      </ion-item>
+      }
+    </ion-list>
+    <!-- El ion-datetime queda montado siempre; el control está deshabilitado mientras el toggle esté apagado -->
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime
+          id="fechaSeguimiento"
+          presentation="date"
+          locale="es-GT"
+          formControlName="fechaSeguimiento"
+          [showDefaultButtons]="true"
+          doneText="Aceptar"
+          cancelText="Cancelar"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+    @if (requiereSeguimiento()) { @if (mostrarError(c.fechaSeguimiento)) {
+    <ion-text color="danger" class="error">La fecha de seguimiento es obligatoria.</ion-text>
+    } @else if (mostrarErrorSeguimiento()) {
+    <ion-text color="danger" class="error">
+      La fecha de seguimiento debe ser posterior a la fecha de inspección.
+    </ion-text>
+    } }
+
+    <!-- Evidencia fotográfica (cámara del dispositivo) -->
+    <section class="fotos">
+      <div class="fotos-encabezado">
+        <h3>Evidencia fotográfica</h3>
+        <ion-note>{{ fotos().length }}/{{ maxFotos }} · mínimo {{ minimoFotos() }}</ion-note>
+      </div>
+
+      @if (fotos().length > 0) {
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          @for (foto of fotos(); track foto.webPath; let i = $index) {
+          <ion-col size="4">
+            <div class="vista-previa">
+              <img [src]="foto.webPath" alt="Vista previa de la fotografía {{ i + 1 }}" />
+              <div class="acciones">
+                <ion-button
+                  size="small"
+                  color="light"
+                  (click)="tomarFoto(i)"
+                  [disabled]="capturando()"
+                  aria-label="Volver a tomar la fotografía"
+                >
+                  <ion-icon slot="icon-only" name="camera-reverse-outline"></ion-icon>
+                </ion-button>
+                <ion-button size="small" color="danger" (click)="eliminarFoto(i)" aria-label="Eliminar fotografía">
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+      }
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        (click)="tomarFoto()"
+        [disabled]="fotos().length >= maxFotos || capturando()"
+      >
+        <ion-icon slot="start" name="camera-outline"></ion-icon>
+        @if (fotos().length >= maxFotos) { Máximo de fotografías alcanzado } @else { Tomar fotografía }
+      </ion-button>
+
+      @if (c.fotos.hasError('minFotos')) {
+      <ion-text [color]="mostrarError(c.fotos) ? 'danger' : 'medium'" class="error">
+        @if (minimoFotos() > 1) { La severidad Crítica requiere al menos {{ minimoFotos() }} fotografías. } @else {
+        Adjunta al menos 1 fotografía. }
+      </ion-text>
+      } @else if (c.fotos.hasError('maxFotos')) {
+      <ion-text color="danger" class="error">Solo se permiten {{ maxFotos }} fotografías.</ion-text>
+      }
+    </section>
+
+    <ion-button
+      expand="block"
+      type="submit"
+      class="ion-margin-top"
+      [disabled]="estadoFormulario() !== 'VALID' || guardando()"
+    >
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Guardar inspección
+    </ion-button>
+  </form>
+</ion-content>
