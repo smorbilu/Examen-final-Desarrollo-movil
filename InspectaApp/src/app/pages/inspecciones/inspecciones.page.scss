@@ -65,3 +65,9 @@ ion-card-title {
 .chips {
   padding: 4px 8px 8px;
 }
+
+ion-segment-button {
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
